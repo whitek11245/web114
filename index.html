@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="height: 100%">
+<head>
+    <meta charset="utf-8">
+    <title>洛阳核心景区客流量占比玫瑰图</title>
+</head>
+<body style="height: 100%; margin: 0; background: #f8fafc;">
+<div id="container" style="height: 100%"></div>
+
+<script type="text/javascript" src="https://fastly.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+
+<script type="text/javascript">
+    var dom = document.getElementById('container');
+    var myChart = echarts.init(dom, null, {
+        renderer: 'canvas',
+        useDirtyRect: false
+    });
+
+    // 核心景区采用鲜明色调，其他景区用低饱和灰+半透明
+    var colorPalette = [
+        '#E76F51', // 洛邑古城 暖橙
+        '#F4A261', // 龙门石窟 杏黄
+        '#E9C46A', // 隋唐洛阳城 金盏
+        '#6A9C89', // 老君山 青绿
+        '#CFD8DC'  // 其他景区 浅灰
+    ];
+
+    var option = {
+        title: {
+            show: true,
+            text: '2024年洛阳核心景区客流量占比',
+            left: 'center',
+            top: 12,
+            textStyle: {
+                fontSize: 16,
+                fontWeight: 'normal',
+                color: '#1e4668'
+            }
+        },
+        legend: {
+            orient: 'vertical',
+            left: 'left',
+            top: 'middle',
+            itemGap: 12,
+            textStyle: {
+                fontSize: 12,
+                color: '#2c3e4f'
+            },
+            formatter: function(name) {
+                var dataMap = {
+                    '洛邑古城': '9.8%',
+                    '龙门石窟': '5.0%',
+                    '隋唐洛阳城': '3.3%',
+                    '老君山': '3.6%',
+                    '其他景区': '78.3%'
+                };
+                return `${name}  ${dataMap[name]}`;
+            }
+        },
+        toolbox: {
+            show: true,
+            feature: {
+                mark: {show: true},
+                dataView: {show: true, readOnly: false},
+                restore: {show: true},
+                saveAsImage: {show: true}
+            },
+            right: 20,
+            top: 10,
+            iconStyle: {
+                borderColor: '#8ba0b0'
+            }
+        },
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(20,30,40,0.92)',
+            borderColor: '#e9ecef',
+            borderWidth: 1,
+            textStyle: {
+                color: '#f0f3f5',
+                fontSize: 12
+            },
+            formatter: function(params) {
+                var detail = '';
+                if (params.name === '洛邑古城') {
+                    detail = '客流量：1500 万人次<br>同比增长：+39.31%';
+                } else if (params.name === '龙门石窟') {
+                    detail = '客流量：770.52 万人次<br>同比增长：+35.0%';
+                } else if (params.name === '隋唐洛阳城') {
+                    detail = '客流量：500 万人次<br>同比增长：+25.0%';
+                } else if (params.name === '老君山') {
+                    detail = '客流量：550 万人次<br>同比增长：+22.2%';
+                } else if (params.name === '其他景区') {
+                    detail = '客流量：11979 万人次<br>同比增长：+13.3%<br>（全市大盘增速）';
+                }
+                return `<strong>${params.name}</strong><br>占比：${params.percent}%<br>${detail}`;
+            }
+        },
+        series: [
+            {
+                name: '2024年客流量占比',
+                type: 'pie',
+                radius: [50, 240],
+                center: ['55%', '50%'],
+                roseType: 'area',
+                itemStyle: {
+                    borderRadius: 10,
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                    shadowBlur: 8,
+                    shadowColor: 'rgba(0,0,0,0.05)'
+                },
+                color: function(params) {
+                    // 为“其他景区”单独设置低饱和度颜色，降低视觉冲击
+                    if (params.name === '其他景区') {
+                        return '#B0BEC5';
+                    }
+                    return colorPalette[params.dataIndex];
+                },
+                label: {
+                    show: true,
+                    position: 'outside',
+                    formatter: function(params) {
+                        // 其他景区不显示外侧标签避免拥挤，核心景区正常显示
+                        if (params.name === '其他景区') {
+                            return '';
+                        }
+                        return `${params.name} : ${params.percent}%`;
+                    },
+                    lineHeight: 16,
+                    fontSize: 11,
+                    fontWeight: 'normal',
+                    color: '#2c3e4f'
+                },
+                labelLine: {
+                    show: function(params) {
+                        // 其他景区不显示引导线
+                        return params.name !== '其他景区';
+                    },
+                    length: 10,
+                    length2: 12,
+                    smooth: 0.2,
+                    lineStyle: {
+                        width: 1,
+                        color: '#9aaebf'
+                    }
+                },
+                emphasis: {
+                    scale: true,
+                    label: {
+                        show: true,
+                        fontWeight: 'bold',
+                        fontSize: 12,
+                        color: '#1f3b4c'
+                    },
+                    itemStyle: {
+                        shadowBlur: 12,
+                        shadowColor: 'rgba(0,0,0,0.2)',
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }
+                },
+                data: [
+                    { value: 9.8, name: '洛邑古城', itemStyle: { color: '#E76F51' } },
+                    { value: 5.0, name: '龙门石窟', itemStyle: { color: '#F4A261' } },
+                    { value: 3.3, name: '隋唐洛阳城', itemStyle: { color: '#E9C46A' } },
+                    { value: 3.6, name: '老君山', itemStyle: { color: '#6A9C89' } },
+                    { value: 78.3, name: '其他景区', itemStyle: { 
+                        color: '#CFD8DC', 
+                        opacity: 0.7,
+                        borderColor: '#e0e4e8',
+                        shadowBlur: 0
+                    }}
+                ]
+            }
+        ],
+        backgroundColor: 'transparent',
+        graphic: [
+            // 可选：在图例下方增加备注小字
+            {
+                type: 'text',
+                left: 'center',
+                bottom: 12,
+                style: {
+                    text: '注：其他景区包含除四大核心景区外的所有景点及乡村旅游点',
+                    fill: '#8d9aab',
+                    fontSize: 10,
+                    fontWeight: 'normal'
+                },
+                z: 100
+            }
+        ]
+    };
+
+    if (option && typeof option === 'object') {
+        myChart.setOption(option);
+    }
+
+    window.addEventListener('resize', myChart.resize);
+</script>
+</body>
+</html>
